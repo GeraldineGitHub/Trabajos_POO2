@@ -1,0 +1,130 @@
+import random
+import time
+import matplotlib.pyplot as plt
+
+class Vector:
+    def __init__(self):
+        self.data = []
+
+    # ----------------------------
+    # Generación de vectores
+    # ----------------------------
+    def generar_ordenado(self, n):
+        self.data = list(range(n))
+
+    def generar_inverso(self, n):
+        self.data = list(range(n, 0, -1))
+
+    def generar_random(self, n):
+        self.data = random.sample(range(n*2), n)
+
+    def copiar(self):
+        return self.data.copy()
+
+    # ----------------------------
+    # Métodos de ordenamiento
+    # ----------------------------
+    def seleccion(self, arr):
+        a = arr.copy()
+        n = len(a)
+        for i in range(n):
+            min_idx = i
+            for j in range(i + 1, n):
+                if a[j] < a[min_idx]:
+                    min_idx = j
+            a[i], a[min_idx] = a[min_idx], a[i]
+        return a
+
+    def insercion(self, arr):
+        a = arr.copy()
+        for i in range(1, len(a)):
+            key = a[i]
+            j = i - 1
+            while j >= 0 and a[j] > key:
+                a[j + 1] = a[j]
+                j -= 1
+            a[j + 1] = key
+        return a
+
+    def burbujeo(self, arr):
+        a = arr.copy()
+        n = len(a)
+        for i in range(n):
+            for j in range(0, n - i - 1):
+                if a[j] > a[j + 1]:
+                    a[j], a[j + 1] = a[j + 1], a[j]
+        return a
+
+
+# ----------------------------
+# Medición de tiempo
+# ----------------------------
+def medir_tiempo(func, arr):
+    inicio = time.time()
+    func(arr)
+    fin = time.time()
+    return fin - inicio
+
+
+# ----------------------------
+# Experimentos
+# ----------------------------
+def ejecutar_pruebas():
+    v = Vector()
+    tamaños = [100, 300, 500, 700, 1000, 15000]
+
+    resultados = {
+        "seleccion": {"ordenado": [], "inverso": [], "random": []},
+        "insercion": {"ordenado": [], "inverso": [], "random": []},
+        "burbujeo": {"ordenado": [], "inverso": [], "random": []},
+    }
+
+    for n in tamaños:
+        # Generar casos
+        v.generar_ordenado(n)
+        ordenado = v.copiar()
+
+        v.generar_inverso(n)
+        inverso = v.copiar()
+
+        v.generar_random(n)
+        random_case = v.copiar()
+
+        # Medir tiempos
+        resultados["seleccion"]["ordenado"].append(medir_tiempo(v.seleccion, ordenado))
+        resultados["seleccion"]["inverso"].append(medir_tiempo(v.seleccion, inverso))
+        resultados["seleccion"]["random"].append(medir_tiempo(v.seleccion, random_case))
+
+        resultados["insercion"]["ordenado"].append(medir_tiempo(v.insercion, ordenado))
+        resultados["insercion"]["inverso"].append(medir_tiempo(v.insercion, inverso))
+        resultados["insercion"]["random"].append(medir_tiempo(v.insercion, random_case))
+
+        resultados["burbujeo"]["ordenado"].append(medir_tiempo(v.burbujeo, ordenado))
+        resultados["burbujeo"]["inverso"].append(medir_tiempo(v.burbujeo, inverso))
+        resultados["burbujeo"]["random"].append(medir_tiempo(v.burbujeo, random_case))
+
+    graficar(tamaños, resultados)
+
+
+# ----------------------------
+# Gráficos
+# ----------------------------
+def graficar(tamaños, resultados):
+    for algoritmo in resultados:
+        plt.figure()
+        plt.plot(tamaños, resultados[algoritmo]["ordenado"], label="Ordenado")
+        plt.plot(tamaños, resultados[algoritmo]["inverso"], label="Inverso")
+        plt.plot(tamaños, resultados[algoritmo]["random"], label="Random")
+        plt.title(f"T = f(N) para {algoritmo}")
+        plt.xlabel("N")
+        plt.ylabel("Tiempo (s)")
+        plt.legend()
+        plt.grid()
+        plt.show()
+
+
+# ----------------------------
+# MAIN
+# ----------------------------
+if __name__ == "__main__":
+    ejecutar_pruebas()
